@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><script>if(!window.claude){window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return{status:'saved'}}}:null}}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family birthdays</title>
+<meta name="claude:search" content="A family birthday and gift tracker app. Search a name to open that person's card showing date of birth, age next birthday, days to go, gift budget, gift idea and a history of previous gifts by year. A Christmas tab tracks each person's Christmas gift, budget and whether it's bought, wrapped or given. A coming-up list sorts everyone by the next birthday, like a personal birthday book or gift planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&amp;family=Nunito:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f1,#1a1220);--card:light-dark(#ffffff,#271b30);--ink:light-dark(#2a1a2e,#f6ecf7);--mute:light-dark(#6f5d72,#bba9be);--band:#7a1f5c;--band2:#a3297a;--acc:#ffb703;--line:light-dark(#efe1ea,#3a2a44);--red:light-dark(#fde2e1,#4a1f24);--redt:light-dark(#b42318,#ffb4ab);--org:light-dark(#ffedd5,#4a3114);--orgt:light-dark(#b45309,#ffcf8a);--grn:light-dark(#dcfce7,#163a24);--grnt:light-dark(#15803d,#8ee6a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:800}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7a1f5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:28px 0 72px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;background:var(--band2);opacity:.6}
+header h1{font-size:clamp(34px,8vw,50px);position:relative;z-index:1}
+header p{margin:6px 0 0;opacity:.85;position:relative;z-index:1}
+.bunting{display:flex;gap:6px;margin-bottom:14px;position:relative;z-index:1}
+.bunting i{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:18px solid var(--acc)}
+.bunting i:nth-child(3n+2){border-top-color:#4cc9f0}.bunting i:nth-child(3n){border-top-color:#ff5d8f}
+#save{position:absolute;top:12px;right:16px;font-size:13px;opacity:.85;z-index:2}
+</style>
+<header>
+  <div class="wrap">
+    <div class="bunting"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>Family birthdays</h1>
+    <p>Birthdays, Christmas, and what you got everyone last time.</p>
+  </div>
+  <span id="save"></span>
+</header>
+
+<style>
+.searchbox{margin-top:-44px;position:relative;z-index:3}
+.searchbox input{width:100%;height:56px;border-radius:16px;border:0;padding:0 18px 0 48px;background:var(--card);box-shadow:0 8px 24px rgba(60,10,50,.18)}
+.searchbox svg{position:absolute;left:16px;top:16px;width:24px;height:24px;color:var(--mute)}
+.next{margin:18px 0;background:var(--acc);color:#2a1a2e;border-radius:20px;padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;cursor:pointer}
+.next .big{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:44px;line-height:1;text-align:center}
+.next .big small{display:block;font-size:13px;font-family:Nunito,sans-serif}
+.next h2{font-size:28px}
+.next p{margin:2px 0 0;font-weight:600}
+.cake{width:54px;height:54px}
+</style>
+<main class="wrap">
+  <div class="searchbox">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+    <input id="q" type="search" placeholder="Search a name…" autocomplete="off" aria-label="Search a name">
+  </div>
+
+  <style>
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .tabs a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;border:2px solid var(--line)}
+  .tabs a.on{background:var(--band);color:#fff;border-color:var(--band)}
+  .tabs a.xm.on{background:#1f6f43;border-color:#1f6f43}
+  .xbanner{margin:18px 0;background:#1f6f43;color:#fff;border-radius:20px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+  .xbanner h2{font-size:28px}.xbanner p{margin:4px 0 0;font-weight:600;opacity:.9}
+  .xbanner .big{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:44px;line-height:1;text-align:center;color:#ffd166}
+  .xbanner .big small{display:block;font-size:13px;font-family:Nunito,sans-serif;color:#fff}
+  .xbar{height:10px;border-radius:99px;background:rgba(255,255,255,.25);margin-top:10px;overflow:hidden}.xbar i{display:block;height:100%;background:#ffd166}
+  .xmasbox{border:2px solid #1f6f43}
+  .xmasbox h3{color:#1f6f43}:root[data-theme=dark] .xmasbox h3{color:#8ee6a8}
+  </style>
+  <nav class="tabs"><a href="#" id="tabB" class="on">🎂 Birthdays</a><a href="#christmas" id="tabX" class="xm">🎄 Christmas</a></nav>
+
+  <section id="xmas" class="hide">
+    <div id="xban" class="xbanner"></div>
+    <div class="listhead"><h2>Christmas list</h2></div>
+    <div id="xlist" class="people"></div>
+  </section>
+
+  <section id="home">
+    <div id="next" class="next hide" role="button" tabindex="0"></div>
+
+    <style>
+    .listhead{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
+    .listhead h2{font-size:26px}
+    .add{background:var(--band);color:#fff}
+    .people{display:grid;gap:10px;margin-bottom:40px}
+    .row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;cursor:pointer;border:2px solid transparent;text-align:left;width:100%;min-height:72px}
+    .row:hover{border-color:var(--line)}
+    .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px;color:#fff}
+    .row b{display:block;font-size:17px}
+    .row span.sub{color:var(--mute);font-size:14px;font-weight:600}
+    .chip{border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;white-space:nowrap;background:var(--line)}
+    .soon{background:var(--red);color:var(--redt)}.month{background:var(--org);color:var(--orgt)}.given{background:var(--grn);color:var(--grnt)}
+    .empty{color:var(--mute);text-align:center;padding:24px}
+    </style>
+    <div class="listhead"><h2 id="lt">Coming up</h2><button class="add" id="addBtn">+ Add person</button></div>
+    <div id="list" class="people"></div>
+  </section>
+
+  <style>
+  #person{padding:18px 0 48px}
+  .back{background:transparent;padding:0;color:var(--band2);margin-bottom:8px}
+  :root[data-theme=dark] .back{color:#ff8fcf}
+  .ph{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+  .ph .av{width:72px;height:72px;font-size:34px;flex:none}
+  .ph h2{font-size:clamp(32px,7vw,44px)}
+  .ph p{margin:4px 0 0;color:var(--mute);font-weight:700}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media(min-width:560px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .stat{background:var(--card);border-radius:16px;padding:14px}
+  .stat small{display:block;color:var(--mute);font-weight:700;font-size:13px}
+  .stat b{font-family:"Baloo 2",sans-serif;font-size:26px;line-height:1.1}
+  .stat.hl{background:var(--band);color:#fff}.stat.hl small{color:#ffd6ef}
+  .box{background:var(--card);border-radius:16px;padding:16px;margin-top:14px}
+  .box h3{font-size:22px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .box p{margin:0}
+  .gifts{display:grid;gap:0}
+  .gift{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+  .gift:first-child{border-top:0}
+  .yr{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:20px;color:var(--band2)}
+  :root[data-theme=dark] .yr{color:#ff8fcf}
+  .gift small{color:var(--mute);font-weight:700}
+  .x{background:transparent;color:var(--mute);min-height:32px;padding:0 6px}
+  .mini{background:var(--line);min-height:36px;padding:0 12px;font-size:14px}
+  .pill{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:800;font-size:15px;background:var(--line)}
+  .st-Bought{background:light-dark(#dbeafe,#1c2d4a);color:light-dark(#1d4ed8,#a8c7ff)}.st-Wrapped{background:light-dark(#f3e8ff,#33204a);color:light-dark(#7e22ce,#d8b4fe)}.st-Given{background:var(--grn);color:var(--grnt)}
+  form{display:grid;gap:10px}
+  label{display:grid;gap:4px;font-weight:700;font-size:14px;color:var(--mute)}
+  input,select,textarea{height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 12px;width:100%}
+  textarea{height:auto;min-height:80px;padding:10px 12px}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .acts{display:flex;gap:10px;flex-wrap:wrap}
+  .pri{background:var(--band);color:#fff}
+  .del{background:var(--red);color:var(--redt)}
+  </style>
+  <section id="person" class="hide"></section>
+
+  <style>
+  #backup{margin:0 0 40px}
+  #backup summary{cursor:pointer;color:var(--mute);font-weight:700;min-height:44px;display:flex;align-items:center}
+  #backup textarea{font-size:13px;min-height:120px}
+  </style>
+  <details id="backup">
+    <summary>Backup and restore</summary>
+    <p style="color:var(--mute);margin:4px 0 10px">Copy this text somewhere safe as a backup. To restore, paste a backup in and press Restore.</p>
+    <textarea id="bk" aria-label="Backup text"></textarea>
+    <div class="acts" style="margin-top:10px"><button class="mini" id="copyBk">Copy backup</button><button class="mini" id="restoreBk">Restore</button><button class="mini" id="offBk">Download offline copy</button><span id="bkMsg" style="color:var(--mute);align-self:center"></span></div>
+  </details>
+</main>
+
+<script type="application/json" id="data">{"nextId":14,"people":[{"id":1,"name":"Patricia","rel":"Wife","dob":"","budget":null,"idea":"","status":"","notes":"","gifts":[]},{"id":3,"name":"Mum","rel":"Mum","dob":"","budget":null,"idea":"","status":"","notes":"","gifts":[]},{"id":4,"name":"Stepdad","rel":"Stepdad","dob":"","budget":null,"idea":"","status":"","notes":"","gifts":[]},{"id":5,"name":"Half brother","rel":"Half brother","dob":"","budget":null,"idea":"","status":"","notes":"","gifts":[]},{"id":6,"name":"Half sister","rel":"Half sister","dob":"","budget":null,"idea":"","status":"","notes":"","gifts":[]},{"id":7,"name":"HEATH","rel":"Mate","dob":"1966-04-02","budget":null,"idea":"","status":"","notes":"","gifts":[{"gid":1797254830707,"year":2026,"occ":"Birthday","gift":"Jumper","cost":null}]},{"id":8,"name":"Grandson 1","rel":"Grandson","dob":"","budget":null,"idea":"","status":"","notes":"","gifts":[]},{"id":9,"name":"Grandson 2","rel":"Grandson","dob":"","budget":null,"idea":"","status":"","notes":"","gifts":[]},{"id":10,"name":"Grandson 3","rel":"Grandson","dob":"","budget":null,"idea":"","status":"","notes":"","gifts":[]},{"id":11,"name":"Goldie","rel":"Granddaughter","dob":"2026-10-16","budget":null,"idea":"","status":"","notes":"","gifts":[]},{"id":12,"name":"Granddaughter 2","rel":"Granddaughter","dob":"","budget":null,"idea":"","status":"","notes":"","gifts":[]},{"id":13,"gifts":[{"gid":1797256235872,"year":2026,"occ":"Christmas","gift":"PICTURE FRAME STORAGE FOR KIDDIES DRAWING","cost":null}],"name":"Tom","rel":"Son","dob":"1990-12-16","budget":null,"idea":"Card","status":"","notes":""}]}</script>
+
+<script>
+{
+const SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = 'family-bdays-v1';
+let D = JSON.parse($('#data').textContent);
+let art = null, view = null, tab = '';
+try { tab = sessionStorage.getItem('bd-tab') || ''; } catch (e) {}
+try { const l = localStorage.getItem(LS); if (l) { const o = JSON.parse(l); if (o && o.saved && o.data && o.pending) D = o.data; } } catch (e) {}
+
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const COLS = {Grandson:'#2a7de1',Granddaughter:'#e0457b',Wife:'#a3297a',Mate:'#e07a1f',Sister:'#7b4fd6',Mum:'#1f9a8a',Stepdad:'#1f9a8a','Half brother':'#3c8d4a','Half sister':'#3c8d4a'};
+const col = r => COLS[r] || '#8a5a7a';
+const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const parse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? {y:+m[1], m:+m[2]-1, d:+m[3]} : null; };
+const fmt = d => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+const pound = n => n == null || n === '' ? '—' : '£' + Number(n).toLocaleString('en-GB', {maximumFractionDigits:2});
+
+function info(p) {
+  const b = parse(p.dob); if (!b) return null;
+  const t = today();
+  let nx = new Date(t.getFullYear(), b.m, b.d);
+  if (nx < t) nx = new Date(t.getFullYear() + 1, b.m, b.d);
+  const days = Math.round((nx - t) / 864e5);
+  const turning = nx.getFullYear() - b.y;
+  return {nx, days, turning, age: days === 0 ? turning : turning - 1, born: new Date(b.y, b.m, b.d)};
+}
+const daysTxt = d => d === 0 ? 'Today!' : d === 1 ? 'Tomorrow' : `${d} days`;
+const chipCls = (p, i) => p.status === 'Given' ? 'given' : !i ? '' : i.days <= 14 ? 'soon' : i.days <= 30 ? 'month' : '';
+
+function renderHome() {
+  const q = $('#q').value.trim().toLowerCase();
+  const rows = D.people.map(p => ({p, i: info(p)}))
+    .filter(r => !q || r.p.name.toLowerCase().includes(q) || (r.p.rel || '').toLowerCase().includes(q))
+    .sort((a, b) => (a.i ? a.i.days : 9999) - (b.i ? b.i.days : 9999) || a.p.name.localeCompare(b.p.name));
+  $('#lt').textContent = q ? 'Search results' : 'Coming up';
+  $('#list').innerHTML = rows.length ? rows.map(({p, i}) => `
+    <button class="row" data-id="${p.id}">
+      <span class="av" style="background:${col(p.rel)}">${esc((p.name[0] || '?').toUpperCase())}</span>
+      <span><b>${esc(p.name)}</b><span class="sub">${esc(p.rel || '')}${i ? ' · ' + i.nx.getDate() + ' ' + MONTHS[i.nx.getMonth()] + ' · turning ' + i.turning : ' · add birthday'}</span></span>
+      <span class="chip ${chipCls(p, i)}">${p.status === 'Given' ? 'Gift given' : i ? daysTxt(i.days) : 'No date'}</span>
+    </button>`).join('') : `<p class="empty">No one called “${esc(q)}”. Use + Add person to add them.</p>`;
+  const nx = D.people.map(p => ({p, i: info(p)})).filter(r => r.i).sort((a, b) => a.i.days - b.i.days)[0];
+  const el = $('#next');
+  if (nx && !q) {
+    el.classList.remove('hide'); el.dataset.id = nx.p.id;
+    el.innerHTML = `<svg class="cake" viewBox="0 0 54 54"><rect x="8" y="26" width="38" height="20" rx="4" fill="#7a1f5c"/><rect x="8" y="26" width="38" height="7" rx="3" fill="#ff5d8f"/><rect x="25" y="13" width="4" height="13" rx="1" fill="#fff"/><path d="M27 4c3 4 3 7 0 9-3-2-3-5 0-9z" fill="#e85d04"/><rect x="4" y="45" width="46" height="4" rx="2" fill="#2a1a2e"/></svg>
+      <div><h2>${esc(nx.p.name)}</h2><p>Turning ${nx.i.turning} on ${fmt(nx.i.nx)}</p></div>
+      <div class="big">${nx.i.days}<small>${nx.i.days === 1 ? 'day' : 'days'} to go</small></div>`;
+  } else el.classList.add('hide');
+}
+
+function xYear() { const t = today(); return t.getMonth() === 11 && t.getDate() > 25 ? t.getFullYear() + 1 : t.getFullYear(); }
+function renderXmas() {
+  const q = $('#q').value.trim().toLowerCase();
+  const y = xYear(), days = Math.round((new Date(y, 11, 25) - today()) / 864e5);
+  const all = D.people, xs = all.map(p => p.xmas || {});
+  const done = xs.filter(x => x.status === 'Given' || x.status === 'Wrapped').length;
+  const sorted = xs.filter(x => x.status && x.status !== 'Idea').length;
+  const budget = xs.reduce((s, x) => s + (+x.budget || 0), 0);
+  $('#xban').innerHTML = `<div><h2>Christmas ${y}</h2><p>${sorted} of ${all.length} gifts bought · ${done} wrapped or given · budget ${pound(budget)}</p>
+    <div class="xbar"><i style="width:${all.length ? Math.round(sorted / all.length * 100) : 0}%"></i></div></div>
+    <div class="big">${days === 0 ? '🎄' : days}<small>${days === 0 ? "It's today!" : days === 1 ? 'day to go' : 'days to go'}</small></div>`;
+  const order = {'': 0, Idea: 1, Bought: 2, Wrapped: 3, Given: 4};
+  const rows = all.filter(p => !q || p.name.toLowerCase().includes(q) || (p.rel || '').toLowerCase().includes(q))
+    .sort((a, b) => order[(a.xmas || {}).status || ''] - order[(b.xmas || {}).status || ''] || a.name.localeCompare(b.name));
+  $('#xlist').innerHTML = rows.length ? rows.map(p => { const x = p.xmas || {}; return `
+    <button class="row" data-id="${p.id}">
+      <span class="av" style="background:${col(p.rel)}">${esc((p.name[0] || '?').toUpperCase())}</span>
+      <span><b>${esc(p.name)}</b><span class="sub">${x.idea ? esc(x.idea) : 'No gift yet'}${x.budget ? ' · ' + pound(x.budget) : ''}</span></span>
+      <span class="chip ${x.status ? 'st-' + esc(x.status) : 'soon'}">${esc(x.status || 'To sort')}</span>
+    </button>`; }).join('') : `<p class="empty">No one called “${esc(q)}”.</p>`;
+}
+
+function renderPerson(p, editing) {
+  const i = info(p), sec = $('#person'), x = p.xmas || {};
+  const gifts = [...(p.gifts || [])].sort((a, b) => b.year - a.year);
+  const spent = gifts.reduce((s, g) => s + (+g.cost || 0), 0);
+  const yr = today().getFullYear();
+  if (editing) {
+    sec.innerHTML = `<button class="back" id="cancel">← Back</button>
+      <div class="box"><h3>${p.id ? 'Edit ' + esc(p.name) : 'Add person'}</h3>
+      <form id="ef">
+        <div class="two"><label>Name<input name="name" required value="${esc(p.name)}"></label><label>Relationship<input name="rel" value="${esc(p.rel)}"></label></div>
+        <div class="two"><label>Date of birth<input name="dob" type="date" value="${esc(p.dob)}"></label><label>Budget £<input name="budget" type="number" min="0" step="1" inputmode="decimal" value="${p.budget ?? ''}"></label></div>
+        <label>Gift idea<input name="idea" value="${esc(p.idea)}"></label>
+        <label>Gift status<select name="status">${['', 'Idea', 'Bought', 'Wrapped', 'Given'].map(s => `<option ${s === p.status ? 'selected' : ''} value="${s}">${s || '—'}</option>`).join('')}</select></label>
+        <label>Notes (sizes, likes, dislikes)<textarea name="notes">${esc(p.notes)}</textarea></label>
+        <div class="acts"><button class="pri" type="submit">Save</button>${p.id ? '<button type="button" class="del" id="delP">Delete person</button>' : ''}</div>
+      </form></div>`;
+    return;
+  }
+  sec.innerHTML = `<button class="back" id="home2">← All birthdays</button>
+    <div class="ph"><span class="av" style="background:${col(p.rel)}">${esc((p.name[0] || '?').toUpperCase())}</span>
+      <div><h2>${esc(p.name)}</h2><p>${esc(p.rel || '')}</p></div></div>
+    <div class="stats">
+      <div class="stat hl"><small>Next birthday</small><b>${i ? daysTxt(i.days) : '—'}</b></div>
+      <div class="stat"><small>Turning</small><b>${i ? i.turning : '—'}</b></div>
+      <div class="stat"><small>Age now</small><b>${i ? i.age : '—'}</b></div>
+      <div class="stat"><small>Date of birth</small><b>${i ? fmt(i.born) : '—'}</b></div>
+      <div class="stat"><small>Next birthday on</small><b>${i ? fmt(i.nx) : '—'}</b></div>
+      <div class="stat"><small>Budget</small><b>${pound(p.budget)}</b></div>
+    </div>
+    ${!i ? '<p style="color:var(--mute);margin:10px 0 0">No date of birth yet: press Edit details to add it.</p>' : ''}
+    <div class="box"><h3>This year's gift ${p.status ? `<span class="pill st-${esc(p.status)}">${esc(p.status)}</span>` : ''}</h3>
+      <p>${p.idea ? esc(p.idea) : '<span style="color:var(--mute)">No idea yet.</span>'}</p></div>
+    <div class="box"><h3>Previous gifts <small style="font-family:Nunito;font-size:14px;color:var(--mute)">${gifts.length ? pound(spent) + ' in total' : ''}</small></h3>
+      <div class="gifts">${gifts.length ? gifts.map(g => `<div class="gift"><span class="yr">${esc(g.year)}</span><span>${esc(g.gift)}<br><small>${esc(g.occ)}${g.cost ? ' · ' + pound(g.cost) : ''}</small></span><button class="x" data-g="${esc(g.gid)}" aria-label="Remove gift">✕</button></div>`).join('') : '<p style="color:var(--mute)">Nothing logged yet.</p>'}</div>
+      <form id="gf" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+        <div class="two"><label>Year<input name="year" type="number" value="${yr}" min="1950" max="${yr + 1}"></label><label>Occasion<select name="occ"><option>Birthday</option><option>Christmas</option><option>Other</option></select></label></div>
+        <div class="two"><label>Gift<input name="gift" required placeholder="What you gave"></label><label>Cost £<input name="cost" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+        <div class="acts"><button class="pri" type="submit">+ Log gift</button></div>
+      </form></div>
+    <div class="box xmasbox"><h3>🎄 Christmas ${xYear()} ${x.status ? `<span class="pill st-${esc(x.status)}">${esc(x.status)}</span>` : ''}</h3>
+      <form id="xf">
+        <label>Gift idea<input name="idea" value="${esc(x.idea)}" placeholder="What you're getting them"></label>
+        <div class="two"><label>Budget £<input name="budget" type="number" min="0" step="0.01" inputmode="decimal" value="${x.budget ?? ''}"></label>
+        <label>Status<select name="status">${['', 'Idea', 'Bought', 'Wrapped', 'Given'].map(s => `<option ${s === (x.status || '') ? 'selected' : ''} value="${s}">${s || '—'}</option>`).join('')}</select></label></div>
+        <div class="acts"><button class="pri" type="submit" style="background:#1f6f43">Save Christmas gift</button></div>
+        <small style="color:var(--mute)">Set it to Given and it goes into Previous gifts for ${xYear()} by itself.</small>
+      </form></div>
+    ${p.notes ? `<div class="box"><h3>Notes</h3><p style="white-space:pre-wrap">${esc(p.notes)}</p></div>` : ''}
+    <div class="acts" style="margin-top:14px"><button class="mini" id="editP">Edit details</button></div>`;
+}
+
+function show() {
+  const h = location.hash.slice(1);
+  const m = /^person-(\d+)(-edit)?$/.exec(h);
+  const p = m && D.people.find(x => x.id === +m[1]);
+  ['#home', '#xmas', '#person'].forEach(s => $(s).classList.add('hide'));
+  if (h === 'christmas') tab = 'christmas'; else if (!h) tab = '';
+  try { sessionStorage.setItem('bd-tab', tab); } catch (e) {}
+  $('#tabB').classList.toggle('on', tab !== 'christmas'); $('#tabX').classList.toggle('on', tab === 'christmas');
+  if (h === 'add') { view = 'add'; $('#person').classList.remove('hide');
+    renderPerson({id: 0, name: '', rel: '', dob: '', budget: null, idea: '', status: '', notes: '', gifts: []}, true); }
+  else if (p) { view = p.id; $('#person').classList.remove('hide'); renderPerson(p, !!m[2]); }
+  else if (tab === 'christmas') { view = null; $('#xmas').classList.remove('hide'); renderXmas(); }
+  else { view = null; $('#home').classList.remove('hide'); renderHome(); }
+  $('#bk').value = JSON.stringify(D);
+  scrollTo(0, 0);
+}
+const go = h => { if (location.hash.slice(1) === h) show(); else location.hash = h; };
+
+async function offline() {
+  let dl = null; try { dl = await claude.use('downloads'); } catch (e) {}
+  if (!dl) { $('#bkMsg').textContent = 'Open this page in Chrome to download it'; return; }
+  const S = '<scr' + 'ipt>', E = '</scr' + 'ipt>';
+  const shim = S + "if(!window.claude){window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return{status:'saved'}}}:null}}" + E;
+  const json = JSON.stringify(D).replace(/</g, '\\u003c');
+  const h = SRC.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/, (_, a, b) => a + json + b)
+    .replace(/<html([^>]*?) data-theme="[^"]*"/, '<html$1').replace('<head>', '<head>' + shim);
+  try { await dl.save({filename: 'Family birthdays.html', data: h}); $('#bkMsg').textContent = 'Saved. Open it in Chrome or any browser.'; }
+  catch (err) { const c = err && err.code; $('#bkMsg').textContent = c === 'declined' ? 'Not saved' : c === 'host_unavailable' ? 'Open this page in Chrome to download it' : 'Couldn\'t save, try again'; }
+}
+let timer = null;
+function save() {
+  try { localStorage.setItem(LS, JSON.stringify({saved: Date.now(), data: D, pending: !art})); } catch (e) {}
+  $('#bk').value = JSON.stringify(D);
+  if (!art) { $('#save').textContent = 'Saved on this device'; return; }
+  $('#save').textContent = 'Saving…';
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const json = JSON.stringify(D).replace(/</g, '\\u003c');
+    const html = SRC.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/, (_, a, b) => a + json + b);
+    try { await art.publish(html); try { localStorage.removeItem(LS); } catch (e) {} }
+    catch (e) { $('#save').textContent = 'Not saved — try again'; }
+  }, 400);
+}
+
+$('#q').addEventListener('input', () => { if (view !== null) go(tab); tab === 'christmas' ? renderXmas() : renderHome(); });
+document.addEventListener('click', e => {
+  const r = e.target.closest('.row,#next'); if (r && r.dataset.id) return go('person-' + r.dataset.id);
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'addBtn') go('add');
+  else if (t.id === 'home2') { $('#q').value = ''; go(tab); }
+  else if (t.id === 'cancel') go(view === 'add' ? '' : 'person-' + view);
+  else if (t.id === 'editP') go('person-' + view + '-edit');
+  else if (t.id === 'delP') { if (t.dataset.sure) { D.people = D.people.filter(p => p.id !== view); save(); go(''); } else { t.dataset.sure = 1; t.textContent = 'Tap again to delete'; } }
+  else if (t.dataset.g) { const p = D.people.find(x => x.id === view); p.gifts = p.gifts.filter(g => String(g.gid) !== t.dataset.g); save(); renderPerson(p); }
+  else if (t.id === 'copyBk') navigator.clipboard.writeText($('#bk').value).then(() => $('#bkMsg').textContent = 'Copied', () => { $('#bk').select(); $('#bkMsg').textContent = 'Select all and copy'; });
+  else if (t.id === 'offBk') offline();
+  else if (t.id === 'restoreBk') { try { const o = JSON.parse($('#bk').value); if (!Array.isArray(o.people)) throw 0; D = o; save(); go(''); $('#bkMsg').textContent = 'Restored'; } catch (er) { $('#bkMsg').textContent = 'That backup text isn\'t valid'; } }
+});
+$('#next').addEventListener('keydown', e => { if (e.key === 'Enter') go('person-' + e.currentTarget.dataset.id); });
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  if (e.target.id === 'ef') {
+    const v = {name: f.name.trim(), rel: f.rel.trim(), dob: f.dob, budget: f.budget === '' ? null : +f.budget, idea: f.idea.trim(), status: f.status, notes: f.notes.trim()};
+    if (!v.name) return;
+    let p;
+    if (view === 'add') { p = {id: D.nextId++, gifts: [], ...v}; D.people.push(p); }
+    else { p = D.people.find(x => x.id === view); Object.assign(p, v); }
+    save(); go('person-' + p.id);
+  } else if (e.target.id === 'gf') {
+    const p = D.people.find(x => x.id === view);
+    if (!f.gift.trim()) return;
+    p.gifts.push({gid: Date.now(), year: +f.year || today().getFullYear(), occ: f.occ, gift: f.gift.trim(), cost: f.cost === '' ? null : +f.cost});
+    save(); renderPerson(p);
+  } else if (e.target.id === 'xf') {
+    const p = D.people.find(x => x.id === view), y = xYear();
+    p.xmas = {idea: f.idea.trim(), budget: f.budget === '' ? null : +f.budget, status: f.status};
+    p.gifts = p.gifts || [];
+    if (f.status === 'Given' && p.xmas.idea && !p.gifts.some(g => g.year === y && g.occ === 'Christmas'))
+      p.gifts.push({gid: Date.now(), year: y, occ: 'Christmas', gift: p.xmas.idea, cost: p.xmas.budget});
+    save(); renderPerson(p);
+  }
+});
+addEventListener('hashchange', show);
+show();
+let tries = 0;
+const hook = () => {
+if (!(window.claude && claude.use)) { if (tries++ < 20) setTimeout(hook, 250); else $('#save').textContent = 'Saving on this device only'; return; }
+claude.use('artifact').then(a => {
+  art = a;
+  if (a) { $('#save').textContent = ''; try { const l = JSON.parse(localStorage.getItem(LS) || 'null'); if (l && l.pending) { D = l.data; save(); show(); } } catch (e) {} }
+  else $('#save').textContent = 'Saving on this device only';
+}).catch(() => {});
+};
+hook();
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+
+</body></html>
